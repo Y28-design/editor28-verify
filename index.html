@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SERTIFIKAT KEABSAHAN DOKUMEN — editor28</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse at top left, rgba(16, 185, 129, 0.16), transparent 45%),
+        linear-gradient(135deg, #040d1a 0%, #091929 55%, #05231c 100%);
+      color: #e2e8f0;
+      margin: 0;
+      padding: 14px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .cert-card {
+      background: #091322;
+      border-radius: 22px;
+      padding: 26px 20px 22px;
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      border: 1.5px solid #38bdf8;
+      position: relative;
+      animation: fadeIn 0.28s ease-out;
+      transition: border-color 0.25s ease;
+    }
+    .cert-card.state-valid   { border-color: #10b981; }
+    .cert-card.state-invalid { border-color: #ef4444; }
+    .cert-card.state-warning { border-color: #f59e0b; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 16px;
+      border-radius: 30px;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.45px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1.5px solid #38bdf8;
+      margin-bottom: 14px;
+    }
+    .status-badge.badge-valid   { background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: #10b981; }
+    .status-badge.badge-invalid { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: #ef4444; }
+    .status-badge.badge-warning { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: #f59e0b; }
+
+    .org-banner {
+      display: none;
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(2, 132, 199, 0.12));
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      text-align: center;
+    }
+    .org-banner.is-visible { display: block; }
+    .org-banner-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #6ee7b7;
+    }
+    .org-banner-name {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .org-banner-contact {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .doc-box {
+      background: #06101e;
+      border: 1.5px solid #1e3a5f;
+      border-radius: 14px;
+      padding: 10px 13px;
+      text-align: left;
+      overflow: hidden;
+    }
+    .doc-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin: 0;
+      font-size: 12.5px;
+      text-align: left;
+    }
+    .doc-table td {
+      padding: 8px 6px;
+      border-bottom: 1px dashed #1e293b;
+      vertical-align: top;
+    }
+    .doc-table tr:last-child td { border-bottom: none; }
+    .doc-table td.label-cell { color: #94a3b8; font-weight: 600; width: 37%; white-space: nowrap; }
+    .doc-table td.val-cell   { color: #f8fafc; font-weight: 700; word-break: break-word; overflow: hidden; }
+
+    .hash-badge {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: clamp(9.2px, 2.55vw, 11.2px);
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #38bdf8;
+      background: #0b1628;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid #1e3a5f;
+      display: inline-block;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+    }
+    .hash-badge.hash-invalid {
+      color: #fca5a5;
+      border-color: #7f1d1d;
+      background: rgba(127, 29, 29, 0.25);
+    }
+
+    .legal-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 11px;
+      color: #bae6fd;
+      line-height: 1.52;
+      text-align: left;
+    }
+    .legal-box.legal-valid   { background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.28); color: #a7f3d0; }
+    .legal-box.legal-invalid { background: rgba(239, 68, 68, 0.1);   border-color: rgba(239, 68, 68, 0.35);  color: #fca5a5; }
+    .disclaimer-note {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+      font-size: 10px;
+      color: #94a3b8;
+      line-height: 1.45;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cert-card" id="certCardMain">
+    <div class="status-badge" id="badgeStatusKeabsahan">
+      <span>⏳</span> MEMVERIFIKASI DOKUMEN...
+    </div>
+
+    <h2 style="margin: 0; color: #fef08a; font-size: 19px; font-weight: 900; letter-spacing: 0.8px;">
+      SERTIFIKAT KEABSAHAN
+    </h2>
+    <p id="certSubHeader" style="font-size: 11px; color: #94a3b8; margin: 4px 0 14px; font-weight: 600;">
+      Sistem Verifikasi Dokumen Digital — editor28
+    </p>
+
+    <div id="certOrgBanner" class="org-banner">
+      <div class="org-banner-label">🏛️ Instansi / Organisasi Penerbit</div>
+      <div id="certOrgName" class="org-banner-name">-</div>
+      <div id="certOrgContact" class="org-banner-contact"></div>
+    </div>
+
+    <div class="doc-box">
+      <table class="doc-table">
+        <tr>
+          <td class="label-cell">Penerima Resmi</td>
+          <td class="val-cell" style="color: #4ade80; font-size: 14px;" id="certNamaPenerima">Memuat...</td>
+        </tr>
+        <tr>
+          <td class="label-cell">Nomor Dokumen</td>
+          <td class="val-cell" style="color: #facc15; font-weight: 800; letter-spacing: 0.4px;" id="certNoSurat">-</td>
+        </tr>
+        <tr>
+          <td class="label-cell">Jenis Dokumen</td>
+          <td class="val-cell" id="certJenisSurat">-</td>
+        </tr>
+        <tr>
+          <td class="label-cell">Unit / Tujuan</td>
+          <td class="val-cell" id="certUnitInstansi">-</td>
+        </tr>
+        <tr>
+          <td class="label-cell">Penandatangan</td>
+          <td class="val-cell" style="color: #38bdf8;">
+            <span id="certSignerNama">-</span><br>
+            <span id="certSignerJabatan" style="font-size: 10.5px; color: #94a3b8; font-weight: normal;">Pejabat Penandatangan</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="label-cell">Akun Penerbit</td>
+          <td class="val-cell">
+            <span id="certIssuerName" style="color: #e2e8f0;">-</span><br>
+            <span id="certIssuerEmail" style="font-size: 10.5px; color: #94a3b8; font-weight: normal; font-family: Consolas, monospace;">-</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="label-cell">Tanggal Terbit</td>
+          <td class="val-cell" id="certTanggalTerbit">-</td>
+        </tr>
+        <tr>
+          <td class="label-cell">Status Legalitas</td>
+          <td class="val-cell" style="color: #7dd3fc;" id="certStatusDatabase">Memeriksa Indeks Log Penerbit...</td>
+        </tr>
+        <tr>
+          <td class="label-cell">Sidik Jari Digital</td>
+          <td class="val-cell">
+            <span class="hash-badge" id="certSignatureHash">MEMUAT...</span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="legal-box" id="boxDeklarasiHukum">
+      ⏳ Sedang mencocokkan sidik jari digital dokumen dengan catatan resmi milik penerbit...
+    </div>
+
+    <div class="disclaimer-note">
+      ⚖️ <b>Penanggung Jawab Dokumen:</b> <b>editor28</b> adalah perangkat lunak pengolah dokumen dan sistem verifikasi teknis. Tanggung jawab penuh atas keabsahan isi, data penerima, tanda tangan, dan penerbitan dokumen melekat sepenuhnya pada <b>Akun / Instansi Penerbit</b> yang tercantum di atas.
+    </div>
+
+    <div style="margin-top: 14px; font-size: 9.8px; color: #64748b; font-weight: 700; letter-spacing: 0.4px;">
+      DIGITAL VERIFICATION ENGINE • EDITOR28 STANDALONE • X28TIM © 2026
+    </div>
+  </div>
+
+  <script>
+    const HUB_API_URL = 'https://script.google.com/macros/s/AKfycbzoAWrnk2SGlOZ7roFqapZzRW2cm7ns_c4dASxkjAdiN7EdcpjiqG57zMD7eqnC6-CW/exec';
+
+    function safeParam(val) {
+      if (val === undefined || val === null) return "";
+      var str = String(val).trim();
+      if (!str) return "";
+      if (/%[0-9A-Fa-f]{2}/.test(str)) {
+        try { return decodeURIComponent(str); } catch (e) { return str; }
+      }
+      return str;
+    }
+
+    function escHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function tampilkanOrganisasiPenerbit(orgName, orgContact) {
+      var banner  = document.getElementById("certOrgBanner");
+      var nameEl  = document.getElementById("certOrgName");
+      var contEl  = document.getElementById("certOrgContact");
+      var cleanNm = String(orgName || "").trim();
+      var cleanCt = String(orgContact || "").trim();
+      if (cleanNm && banner && nameEl) {
+        nameEl.textContent = cleanNm;
+        if (contEl) {
+          contEl.textContent = cleanCt;
+          contEl.style.display = cleanCt ? "block" : "none";
+        }
+        banner.classList.add("is-visible");
+      } else if (banner) {
+        banner.classList.remove("is-visible");
+      }
+    }
+
+    function setVisualStatus(mode, badgeHtml, statusDbText, legalHtml) {
+      var card   = document.getElementById("certCardMain");
+      var badge  = document.getElementById("badgeStatusKeabsahan");
+      var stDb   = document.getElementById("certStatusDatabase");
+      var legal  = document.getElementById("boxDeklarasiHukum");
+      var hashEl = document.getElementById("certSignatureHash");
+
+      card.classList.remove("state-valid", "state-invalid", "state-warning");
+      badge.classList.remove("badge-valid", "badge-invalid", "badge-warning");
+      legal.classList.remove("legal-valid", "legal-invalid");
+      if (hashEl) hashEl.classList.remove("hash-invalid");
+
+      if (mode === "VALID") {
+        card.classList.add("state-valid");
+        badge.classList.add("badge-valid");
+        legal.classList.add("legal-valid");
+        stDb.style.color = "#34d399";
+      } else if (mode === "INVALID") {
+        card.classList.add("state-invalid");
+        badge.classList.add("badge-invalid");
+        legal.classList.add("legal-invalid");
+        stDb.style.color = "#f87171";
+        if (hashEl) hashEl.classList.add("hash-invalid");
+      } else if (mode === "WARNING") {
+        card.classList.add("state-warning");
+        badge.classList.add("badge-warning");
+        stDb.style.color = "#fbbf24";
+      }
+
+      badge.innerHTML = badgeHtml;
+      stDb.textContent = statusDbText;
+      legal.innerHTML = legalHtml;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      const urlParams = new URLSearchParams(window.location.search);
+
+      const idx       = safeParam(urlParams.get("idx"));
+      const nosurat   = safeParam(urlParams.get("nosurat") || urlParams.get("no"));
+      const penerima  = safeParam(urlParams.get("warga") || urlParams.get("nama") || urlParams.get("penerima"));
+      const signer    = safeParam(urlParams.get("signer"));
+      const jabatan   = safeParam(urlParams.get("jabatan"));
+      const tgl       = safeParam(urlParams.get("tgl"));
+      const jenis     = safeParam(urlParams.get("jenis"));
+      const orgParam  = safeParam(urlParams.get("org"));
+      const orgcParam = safeParam(urlParams.get("orgc"));
+      const issName   = safeParam(urlParams.get("issuer"));
+      const issEmail  = safeParam(urlParams.get("email"));
+      const sig       = safeParam(urlParams.get("sig") || urlParams.get("hash") || urlParams.get("docHash")).toUpperCase();
+
+      document.getElementById("certNoSurat").textContent       = nosurat || "-";
+      document.getElementById("certNamaPenerima").textContent  = penerima || "-";
+      document.getElementById("certSignerNama").textContent    = signer || "-";
+      document.getElementById("certSignerJabatan").textContent = jabatan || "Pejabat Penandatangan";
+      document.getElementById("certTanggalTerbit").textContent = tgl || "-";
+      document.getElementById("certJenisSurat").textContent    = jenis || "Dokumen Resmi";
+      document.getElementById("certIssuerName").textContent    = issName || (idx ? "Memuat..." : "Mode Tamu (Lokal)");
+      document.getElementById("certIssuerEmail").textContent   = issEmail || (idx ? "-" : "Tidak Terverifikasi Cloud");
+      tampilkanOrganisasiPenerbit(orgParam, orgcParam);
+
+      if (!sig) {
+        document.getElementById("certSignatureHash").textContent = "TIDAK DITEMUKAN";
+        setVisualStatus(
+          "INVALID",
+          "<span>✕</span> SIDIK JARI DIGITAL KOSONG",
+          "Tidak Valid (Parameter Hash Kosong)",
+          "⚠️ <b>Peringatan Keamanan:</b> Tautan verifikasi ini tidak memiliki sidik jari digital (Digital Signature Hash). Keabsahan dokumen tidak dapat dibuktikan."
+        );
+        return;
+      }
+
+      document.getElementById("certSignatureHash").textContent = sig;
+      document.getElementById("certSignatureHash").title = sig;
+
+      const apiUrl = HUB_API_URL +
+        "?action=verify_json" +
+        "&idx=" + encodeURIComponent(idx) +
+        "&sig=" + encodeURIComponent(sig);
+
+      // credentials: 'omit' mencegah Chrome mengirim cookie multi-akun Google
+      fetch(apiUrl, { method: "GET", credentials: "omit", redirect: "follow" })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          return resp.json();
+        })
+        .then(function(res) {
+          if (res && res.isFound) {
+            if (res.namaPenerima) document.getElementById("certNamaPenerima").textContent = res.namaPenerima;
+            if (res.noSurat && res.noSurat !== "-") document.getElementById("certNoSurat").textContent = res.noSurat;
+            if (res.jenisDokumen) document.getElementById("certJenisSurat").textContent = res.jenisDokumen;
+            if (res.wilayahAtauInstansi) {
+              var unitBersih = String(res.wilayahAtauInstansi)
+                .replace(/\(RT -\)/g, "")
+                .replace(/\/ RT -/g, "")
+                .replace(/\/ -/g, "")
+                .trim();
+              document.getElementById("certUnitInstansi").textContent = unitBersih || "-";
+            }
+            if (res.signerNama)    document.getElementById("certSignerNama").textContent    = res.signerNama;
+            if (res.signerJabatan) document.getElementById("certSignerJabatan").textContent = res.signerJabatan;
+            if (res.waktuTerbit)   document.getElementById("certTanggalTerbit").textContent = res.waktuTerbit;
+            if (res.signaturHash)  document.getElementById("certSignatureHash").textContent = res.signaturHash;
+
+            document.getElementById("certIssuerName").textContent  = res.issuerName || "-";
+            document.getElementById("certIssuerEmail").textContent = res.issuerEmail || "-";
+
+            if (res.issuerType === "ORG" && res.orgName) {
+              tampilkanOrganisasiPenerbit(res.orgName, res.orgContact);
+            } else {
+              tampilkanOrganisasiPenerbit("", "");
+            }
+
+            var labelSumber = (res.source === "NewListLog")
+              ? "Terverifikasi Sah (Log Daftar Penerima)"
+              : "Terverifikasi Sah (Log Distribusi Resmi)";
+
+            var subEl = document.getElementById("certSubHeader");
+            if (subEl) {
+              subEl.textContent = (res.issuerType === "ORG" && res.orgName)
+                ? ("Dokumen Resmi " + res.orgName)
+                : "Dokumen Terbitan Resmi — editor28 Standalone";
+            }
+
+            var penerbitLabel = (res.issuerType === "ORG" && res.orgName)
+              ? ("<b>" + escHtml(res.orgName) + "</b> (" + escHtml(res.issuerName || "-") + ")")
+              : ("<b>" + escHtml(res.issuerName || "-") + "</b>");
+
+            setVisualStatus(
+              "VALID",
+              "<span>✓</span> DOKUMEN RESMI TERVERIFIKASI",
+              labelSumber,
+              "🔒 Sidik jari digital dokumen ini cocok 100% dengan catatan log resmi milik penerbit " + penerbitLabel + " (ID Sesi: <b>" + escHtml(res.idSesi || "-") + "</b>)."
+            );
+          } else {
+            var pesanTolak = (res && res.message)
+              ? escHtml(res.message)
+              : "Sidik jari digital tidak terdaftar pada indeks log resmi penerbit.";
+
+            setVisualStatus(
+              "INVALID",
+              "<span>✕</span> DOKUMEN TIDAK TERVERIFIKASI",
+              "Tidak Terdaftar di Log Resmi Penerbit",
+              "⚠️ <b>Peringatan Keamanan:</b> " + pesanTolak
+            );
+          }
+        })
+        .catch(function(err) {
+          setVisualStatus(
+            "WARNING",
+            "<span>⚠️</span> GAGAL MENGHUBUNGI SERVER",
+            "Koneksi Verifikasi Terputus",
+            "⚠️ Tidak dapat terhubung ke server verifikasi saat ini (" + escHtml(err && err.message ? err.message : "Gangguan jaringan") + "). Silakan muat ulang halaman."
+          );
+        });
+    });
+  </script>
+</body>
+</html>
